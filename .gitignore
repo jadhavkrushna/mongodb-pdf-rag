@@ -1,0 +1,23 @@
+﻿# Secrets and local configuration
+.env
+.env.*
+!.env.example
+
+# Python environments and caches
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Private source documents and generated output
+sample_files/*.pdf
+!sample_files/README.md
+*.log
+*.tmp
+*.bak
+.DS_Store
+Thumbs.db
