@@ -29,7 +29,7 @@ flowchart TB
 
 1. Validate configuration and locate PDF files.
 2. `PyPDFLoader` extracts page text and source/page metadata.
-3. `RecursiveCharacterTextSplitter` creates chunks of 800 characters with 100 character overlap.
+3. `RecursiveCharacterTextSplitter` creates chunks of 800 characters with 100 character overlap. Each chunk receives a Boolean `hasCode` flag based on common code markers, including when topic metadata is disabled.
 4. Unless `--no-metadata` is set, the configured Ollama chat model labels each chunk.
 5. The configured Ollama embedding model generates 768 dimensional vectors.
 6. `MongoDBAtlasVectorSearch` writes each chunk with a deterministic ID derived from source, page, and content. Re-running unchanged input replaces the same IDs instead of adding duplicate records.
@@ -60,4 +60,4 @@ sequenceDiagram
 
 ## Configuration and operations
 
-Settings are documented in `.env.example`. Do not put credentials in source files or commit `.env`. The Atlas Vector Search index must use path `embedding`, 768 dimensions, and cosine similarity. After changing embedding model or dimensions, rebuild the Atlas index and re-ingest the collection. The helper `check_mongodb.py` can inspect records and search indexes.
+Settings are documented in `.env.example`. Do not put credentials in source files or commit `.env`. The Atlas Vector Search index must use path `embedding`, 768 dimensions, cosine similarity, and a filter field on `hasCode`. Re-ingest existing chunks so they receive the field, then update the Atlas index definition. The helper `check_mongodb.py` can inspect records and search indexes.

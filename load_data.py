@@ -39,6 +39,18 @@ def enrich_metadata(docs: list, llm: ChatOllama) -> list:
     return docs
 
 
+def mark_code_metadata(docs: list) -> list:
+    """Add a Boolean flag for chunks containing likely source code."""
+    code_markers = (
+        "```", "def ", "class ", "function ", "import ", "#include",
+        "public static ", "const ", "var ", "SELECT ", "<script",
+    )
+    for doc in docs:
+        text = doc.page_content
+        doc.metadata["hasCode"] = any(marker in text for marker in code_markers)
+    return docs
+
+
 def load_and_index(pdf_dir: Path = PDF_DIR, with_metadata: bool = True) -> None:
     """Read PDFs in ``pdf_dir`` and upsert their chunks into Atlas."""
     config.validate_config()
@@ -60,6 +72,7 @@ def load_and_index(pdf_dir: Path = PDF_DIR, with_metadata: bool = True) -> None:
     ).split_documents(pages)
     if not docs:
         raise ValueError("No extractable text found in the PDF files.")
+    docs = mark_code_metadata(docs)
     logger.info("Loaded %d page(s) and split into %d chunk(s).", len(pages), len(docs))
 
     try:

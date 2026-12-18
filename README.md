@@ -93,6 +93,10 @@ Use this index definition. It matches Nomic Embed Text's 768 dimensions:
       "path": "embedding",
       "numDimensions": 768,
       "similarity": "cosine"
+    },
+    {
+      "type": "filter",
+      "path": "hasCode"
     }
   ]
 }
@@ -107,6 +111,10 @@ Put private PDFs in `sample_files/`. PDFs are excluded from Git by default. To i
 ```powershell
 python load_data.py
 ```
+
+Each ingested chunk includes a Boolean `hasCode` metadata field, including when
+`--no-metadata` is used. The current heuristic marks common code syntax and
+fenced code blocks; review or adjust it for your document format as needed.
 
 To skip topic metadata generation:
 
